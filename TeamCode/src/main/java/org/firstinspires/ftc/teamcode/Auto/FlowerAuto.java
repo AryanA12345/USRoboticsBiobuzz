@@ -64,9 +64,17 @@ public class FlowerAuto extends LinearOpMode {
     private final Pose point6Control1 = poseFactory.of(54.7469, 104.043, 0);
     private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
     */
-    private final Pose point6 = poseFactory.of(17.0921, 117.658, 147.2941);
+    //private final Pose point6 = poseFactory.of(17.0921, 117.658, 147.2941);
+    //private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
+//    private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
+//    private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
+//    private final Pose point6Segment2Start = poseFactory.of(23.2852, 112.4645, 144.5912);
+//    private final Pose point6Segment2End = poseFactory.of(23.2852, 112.4645, 110);
+    private final Pose point6 = poseFactory.of(26.6025, 110.4811, 110);
     private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
     private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
+    private final Pose point6Segment2Start = poseFactory.of(26.6025, 110.4811, 143.1021);
+    private final Pose point6Segment2End = poseFactory.of(26.6025, 110.4811, 110);
     private final Pose point7 = poseFactory.of(10.2468, 47.4569, 180);
     private final Pose point7Control1 = poseFactory.of(15.3277, 99.041, 0);
     private final Pose point7Control2 = poseFactory.of(42.5517, 55.7283, 0);
@@ -105,9 +113,9 @@ public class FlowerAuto extends LinearOpMode {
     // Autonomous routine
 
     //private DcMotor intake;
-    //private Servo flowerIntake;
+    private Servo parkArm;
 
-    public Command autoRoutine(DcMotor intake, /*Servo flowerIntake,*/ Launcher launcher) {
+    public Command autoRoutine(DcMotor intake, Servo parkArm, /*Servo flowerIntake,*/ Launcher launcher) {
         Command timedIntake = sequential(
                 instant(() -> intake.setPower(1.0)),
                 waitMs(2000)//,
@@ -141,6 +149,7 @@ public class FlowerAuto extends LinearOpMode {
                 //instant(() -> flowerIntake.setPosition(1.0)),
 
                 follow(follower, path6()),//,
+                instant(()->parkArm.setPosition(1.0)),
                 instant(()->intake.setPower(0.0))
                 /*timedIntake,
                 launcher.getShootCommand(),
@@ -169,6 +178,7 @@ public class FlowerAuto extends LinearOpMode {
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
         //intake.setDirection(DcMotorSimple.Direction.REVERSE);
         //Servo flowerIntake = hardwareMap.get(Servo.class, "flowerIntake");
+        Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         launcher = new Launcher(hardwareMap);
         prompter = new Prompter(this);
 
@@ -180,9 +190,10 @@ public class FlowerAuto extends LinearOpMode {
             prompter.run();
             follower.update();
         }
+        parkArm.setPosition(0.0);
 
         waitForStart();
-        schedule(autoRoutine(intake, /*flowerIntake,*/ launcher));
+        schedule(autoRoutine(intake, parkArm, /*flowerIntake,*/ launcher));
 
         while (opModeIsActive()) {
             OpModeStorage.autonomousEndPose = follower.pose();
@@ -228,8 +239,12 @@ public class FlowerAuto extends LinearOpMode {
         return Paths.curve(point5, point6Control1, point6).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(point6Segment1Target).reverse()));
     }
      */
-    public Path path6() {
+    /*public Path path6() {
         return Paths.curve(point5, point6Control1, point6).heading(Interpolator.piecewise().until(1, Interpolator.facingPoint(point6Segment1Target).reverse()));
+    }
+     */
+    public Path path6() {
+        return Paths.curve(point5, point6Control1, point6).heading(Interpolator.piecewise().until(0.7647, Interpolator.facingPoint(point6Segment1Target).reverse()).until(1, Interpolator.linear(point6Segment2Start, point6Segment2End)));
     }
 
     public Path path7() {
