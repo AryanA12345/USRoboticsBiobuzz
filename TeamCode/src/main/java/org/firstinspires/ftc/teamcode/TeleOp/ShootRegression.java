@@ -130,8 +130,12 @@ public class ShootRegression extends LinearOpMode {
                 }
 
                 // Press A to confirm and log to the Excel CSV file
+                // Press A to confirm and log to the CSV file
                 if (gamepad1.aWasPressed()) {
-                    logger.logShot(loggedDistance, loggedVelocity, ballsScored);
+                    double robotHeadingDeg = Math.toDegrees(robotPose.heading());
+                    double actualVel = launcher.getFlywheelPVelocity();
+
+                    logger.logShot(loggedDistance, loggedVelocity, actualVel, robotHeadingDeg, ballsScored);
                     awaitingScoreInput = false;
                 }
             }
