@@ -94,6 +94,7 @@ public class TableyTeleOpTestA extends LinearOpMode {
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
         Servo flowerArm0 = hardwareMap.get(Servo.class, "flowerArm0");
         Servo flowerArm1 = hardwareMap.get(Servo.class, "flowerArm1");
+        Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         //intake.setDirection(DcMotorSimple.Direction.REVERSE);
         isRed = OpModeStorage.isRedAlliance;
 
@@ -124,6 +125,7 @@ public class TableyTeleOpTestA extends LinearOpMode {
         follower.setPose(OpModeStorage.autonomousEndPose);
 
         follower.update();
+        parkArm.setPosition(0.0);
 
 
         while (opModeIsActive()) {

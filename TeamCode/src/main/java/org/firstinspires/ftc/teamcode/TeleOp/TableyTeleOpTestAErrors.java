@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.TeleOp;
 
 
 import com.pedropathing.api.Paths;
@@ -8,15 +8,11 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.skeletonarmy.marrow.telemetry.FormatBuilder;
 import com.skeletonarmy.marrow.telemetry.HtmlColor;
 import com.skeletonarmy.marrow.telemetry.MarrowTelemetry;
@@ -26,16 +22,12 @@ import com.skeletonarmy.marrow.telemetry.modifiers.EmptyModifier;
 import com.skeletonarmy.marrow.telemetry.modifiers.HtmlTextSize;
 import com.skeletonarmy.marrow.telemetry.modifiers.SizeModifier;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.CV.CVPathGenWeaver;
-import org.firstinspires.ftc.teamcode.DisabledTeleOp.CVTest1;
 import org.firstinspires.ftc.teamcode.helper.Launcher;
 import org.firstinspires.ftc.teamcode.helper.OpModeStorage;
 import org.firstinspires.ftc.teamcode.helper.RobotRenderer;
 import org.firstinspires.ftc.teamcode.helper.ShooterConstants;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 @TeleOp(name = "Tabley TeleOp Test B")
@@ -94,6 +86,7 @@ public class TableyTeleOpTestAErrors extends LinearOpMode {
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
         Servo flowerArm0 = hardwareMap.get(Servo.class, "flowerArm0");
         Servo flowerArm1 = hardwareMap.get(Servo.class, "flowerArm1");
+        Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         //intake.setDirection(DcMotorSimple.Direction.REVERSE);
         isRed = OpModeStorage.isRedAlliance;
         boolean toggleIntakeDir = false;
@@ -125,6 +118,7 @@ public class TableyTeleOpTestAErrors extends LinearOpMode {
         //follower.setPose(OpModeStorage.autonomousEndPose);
 
         follower.update();
+        parkArm.setPosition(0.0);
 
 
         while (opModeIsActive()) {

@@ -67,6 +67,7 @@ public class TableyTeleopV2 extends LinearOpMode {
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
         Servo flowerArm0 = hardwareMap.get(Servo.class, "flowerArm0");
         Servo flowerArm1 = hardwareMap.get(Servo.class, "flowerArm1");
+        Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         isRed = OpModeStorage.isRedAlliance;
 
         Servo releaseP = hardwareMap.get(Servo.class, "releaseP");
@@ -80,6 +81,7 @@ public class TableyTeleopV2 extends LinearOpMode {
         resetRuntime();
         launcher.spinUp();
         follower.update();
+        parkArm.setPosition(0.0);
 
         while (opModeIsActive()) {
             boolean currentRightBumper = gamepad1.right_bumper;
