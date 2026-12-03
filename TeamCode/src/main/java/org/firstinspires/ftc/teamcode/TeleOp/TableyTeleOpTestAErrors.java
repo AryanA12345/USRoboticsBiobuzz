@@ -8,6 +8,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -29,7 +30,7 @@ import org.firstinspires.ftc.teamcode.helper.RobotRenderer;
 import org.firstinspires.ftc.teamcode.helper.ShooterConstants;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-
+@Disabled
 @TeleOp(name = "Tabley TeleOp Test B")
 public class TableyTeleOpTestAErrors extends LinearOpMode {
 

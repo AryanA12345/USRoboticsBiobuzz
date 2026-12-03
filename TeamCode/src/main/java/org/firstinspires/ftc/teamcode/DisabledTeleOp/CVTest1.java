@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import java.util.ArrayList;
 
 
-//@Disabled
+@Disabled
 @TeleOp
 public class CVTest1 extends LinearOpMode {
     private CVPathGenWeaver pather;
