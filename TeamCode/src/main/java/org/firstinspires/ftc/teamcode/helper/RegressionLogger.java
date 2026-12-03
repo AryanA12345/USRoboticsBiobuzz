@@ -19,8 +19,8 @@ public class RegressionLogger {
 
         if (!csvFile.exists()) {
             try (FileWriter writer = new FileWriter(csvFile, false)) {
-                // Header columns without voltage
-                writer.append("Distance_X,Target_Velocity_Y,Actual_Velocity,Robot_Heading_Deg,Balls_Made,Weight_W,WX,WY,WXX,WXY,,Weighted_Slope_M,Weighted_Intercept_B\n");
+                // Added Distance_Squared column
+                writer.append("Distance_X,Distance_Squared,Target_Velocity_Y,Actual_Velocity,Robot_Heading_Deg,Balls_Made,Weight_W\n");
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -32,18 +32,12 @@ public class RegressionLogger {
         int row = shotCount + 1;
 
         try (FileWriter writer = new FileWriter(csvFile, true)) {
-            // Columns: A=Dist, B=TargetVel, C=ActualVel, D=Heading, E=BallsMade, F=Weight, etc.
+            // Columns: A=Dist, B=Dist^2, C=TargetVel, D=ActualVel, E=Heading, F=BallsMade, G=Weight
             String line = String.format(Locale.US,
-                    "%.2f,%.1f,%.1f,%.2f,%d,=(E%d/4)^2,=F%d*A%d,=F%d*B%d,=F%d*(A%d^2),=F%d*A%d*B%d",
-                    distance, targetVelocity, actualVelocity, headingDeg, ballsMade,
-                    row, row, row, row, row, row, row, row, row
+                    "%.2f,%.2f,%.1f,%.1f,%.2f,%d,=(F%d/4)^2",
+                    distance, distance * distance, targetVelocity, actualVelocity, headingDeg, ballsMade,
+                    row
             );
-
-            if (shotCount == 1) {
-                String slopeFormula = "=(SUM(F2:F500)*SUM(J2:J500)-SUM(G2:G500)*SUM(H2:H500))/(SUM(F2:F500)*SUM(I2:I500)-(SUM(G2:G500)^2))";
-                String interceptFormula = "=(SUM(H2:H500)-K2*SUM(G2:G500))/SUM(F2:F500)";
-                line += ",," + slopeFormula + "," + interceptFormula;
-            }
 
             writer.append(line).append("\n");
         } catch (IOException e) {
