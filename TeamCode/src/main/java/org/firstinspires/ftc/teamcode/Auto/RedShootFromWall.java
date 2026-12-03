@@ -28,9 +28,10 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-//@Disabled
+@Disabled
 @Autonomous(name = "RedShootFromWall", group = "Autonomous")
 public class RedShootFromWall extends /*Linear*/OpMode {
 

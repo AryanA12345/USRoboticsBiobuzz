@@ -15,6 +15,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.skeletonarmy.marrow.prompts.OptionPrompt;
@@ -28,7 +29,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.helper.Launcher;
 
 import java.util.EnumMap;
-
+@Disabled
 @Autonomous(name = "PrompterAuto", group = "Autonomous")
 public class PrompterAuto extends LinearOpMode {
 
