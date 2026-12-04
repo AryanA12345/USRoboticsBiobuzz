@@ -38,7 +38,7 @@ public class FlowerAuto extends LinearOpMode {
 
     private final Pose originalPos = poseFactory.of(9.3,131.5, 0);
 
-    private final Pose start = poseFactory.of(54.8241, 9.1829, 90);
+    /*private final Pose start = poseFactory.of(54.8241, 9.1829, 90);
     private final Pose point1 = poseFactory.of(55.891, 12.3049, -88.2174);
     private final Pose point1Segment1Heading = poseFactory.of(55.891, 12.3049, 270);
     private final Pose point1Segment2Target = poseFactory.of(54.5, 57, 0);
@@ -59,11 +59,11 @@ public class FlowerAuto extends LinearOpMode {
     private final Pose point5Control2 = poseFactory.of(51.5925, 106.0281, 0);
     private final Pose point5Control3 = poseFactory.of(47.2902, 119.6069, 0);
     private final Pose point5Segment2Target = poseFactory.of(61, 88, 0);
-    /*
-    private final Pose point6 = poseFactory.of(49.2393, 129.7829, 107.8078);
-    private final Pose point6Control1 = poseFactory.of(54.7469, 104.043, 0);
-    private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
-    */
+    //
+    //private final Pose point6 = poseFactory.of(49.2393, 129.7829, 107.8078);
+    //private final Pose point6Control1 = poseFactory.of(54.7469, 104.043, 0);
+    //private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
+    //
     //private final Pose point6 = poseFactory.of(17.0921, 117.658, 147.2941);
     //private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
 //    private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
@@ -87,6 +87,33 @@ public class FlowerAuto extends LinearOpMode {
     private final Pose point8Segment2Start = poseFactory.of(14.1948, 116.8291, -136.7676);
     private final Pose point8Segment2End = poseFactory.of(14.1948, 116.8291, 150);
     private final Pose point8Segment3Target = poseFactory.of(65, 96, 0);
+    */
+    private final Pose start = poseFactory.of(54.8241, 9.1829, 90);
+    private final Pose point1 = poseFactory.of(55.891, 12.3049, -88.2174);
+    private final Pose point1Segment1Heading = poseFactory.of(55.891, 12.3049, 270);
+    private final Pose point1Segment2Target = poseFactory.of(54.5, 57, 0);
+    private final Pose point2 = poseFactory.of(9.1767, 14.5665, -90);
+    private final Pose point2Control1 = poseFactory.of(22.967, 46.7774, 0);
+    private final Pose point2Segment1Heading = poseFactory.of(9.1767, 14.5665, 270);
+    private final Pose point2Segment2Start = poseFactory.of(9.1767, 14.5665, -90);
+    private final Pose point2Segment2End = poseFactory.of(9.1767, 14.5665, 270);
+    private final Pose point2Segment3Heading = poseFactory.of(9.1767, 14.5665, -90);
+    private final Pose point3 = poseFactory.of(66.1282, 36.7428, -270);
+    private final Pose point3Control1 = poseFactory.of(61.1441, 15.4866, 0);
+    private final Pose point3Segment1Heading = poseFactory.of(66.1282, 36.7428, 270);
+    private final Pose point3Segment2Start = poseFactory.of(66.1282, 36.7428, -90);
+    private final Pose point3Segment2End = poseFactory.of(66.1282, 36.7428, 90);
+    private final Pose point4 = poseFactory.of(66.0378, 88.9323, 90);
+    private final Pose point5 = poseFactory.of(31.3005, 127.7061, 126.7959);
+    private final Pose point5Control1 = poseFactory.of(64.6735, 101.9397, 0);
+    private final Pose point5Control2 = poseFactory.of(51.5925, 106.0281, 0);
+    private final Pose point5Control3 = poseFactory.of(47.2902, 119.6069, 0);
+    private final Pose point5Segment2Target = poseFactory.of(61, 88, 0);
+    private final Pose point6 = poseFactory.of(26.6025, 110.4811, 110);
+    private final Pose point6Control1 = poseFactory.of(39.235, 110.1131, 0);
+    private final Pose point6Segment1Target = poseFactory.of(62.5, 88.5, 0);
+    private final Pose point6Segment2Start = poseFactory.of(26.6025, 110.4811, 143.1021);
+    private final Pose point6Segment2End = poseFactory.of(26.6025, 110.4811, 110);
 
     private Path path3 = path3();
     private Path path4 = path4();
@@ -247,13 +274,15 @@ public class FlowerAuto extends LinearOpMode {
         return Paths.curve(point5, point6Control1, point6).heading(Interpolator.piecewise().until(0.7647, Interpolator.facingPoint(point6Segment1Target).reverse()).until(1, Interpolator.linear(point6Segment2Start, point6Segment2End)));
     }
 
-    public Path path7() {
+    /*public Path path7() {
         return Paths.curve(point6, point7Control1, point7Control2, point7).heading(Interpolator.piecewise().until(0.1319, Interpolator.facingPoint(point7Segment1Target)).until(1, Interpolator.linear(point7Segment2Start, point7Segment2End)));
     }
 
     public Path path8() {
         return Paths.curve(point7, point8Control1, point8).heading(Interpolator.piecewise().until(0.1892, Interpolator.facingPoint(point8Segment1Target)).until(0.75, Interpolator.linear(point8Segment2Start, point8Segment2End)).until(1, Interpolator.facingPoint(point8Segment3Target).reverse()));
     }
+
+     */
     public Path chainedPath(){
         return Paths.path(path3,path4,path5);
     }
