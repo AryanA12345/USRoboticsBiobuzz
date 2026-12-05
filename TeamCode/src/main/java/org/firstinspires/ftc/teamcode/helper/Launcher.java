@@ -18,6 +18,7 @@ public class Launcher {
     private DcMotorEx flywheelP;
     private Servo releaseN;
     private Servo releaseP;
+    public static boolean servoOverride = false;
 
     private double lastP = -1, lastI = -1, lastD = -1, lastF = -1;
 
@@ -118,8 +119,10 @@ public class Launcher {
 
         switch (currentShootState) {
             case IDLE:
-                releaseN.setPosition(0.0);
-                releaseP.setPosition(1.0);
+                if(!servoOverride) {
+                    releaseN.setPosition(0.0);
+                    releaseP.setPosition(1.0);
+                }
 
                 if (triggerShoot) {
                     teleopStabilityTimer.reset();

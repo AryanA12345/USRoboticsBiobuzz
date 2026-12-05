@@ -29,6 +29,7 @@ import com.skeletonarmy.marrow.telemetry.modifiers.SizeModifier;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.CV.CVPathGenWeaver;
 import org.firstinspires.ftc.teamcode.DisabledTeleOp.CVTest1;
+import org.firstinspires.ftc.teamcode.helper.KeybindManager;
 import org.firstinspires.ftc.teamcode.helper.Launcher;
 import org.firstinspires.ftc.teamcode.helper.OpModeStorage;
 import org.firstinspires.ftc.teamcode.helper.RobotRenderer;
@@ -377,8 +378,13 @@ public class TableyTeleOpTestA extends LinearOpMode {
 
 
             // --- MANUAL MECHANISM CONTROLS ---
-            if(launcher.getCurrentState() != Launcher.ShootState.RUN_RELEASE) {
-                releaseP.setPosition((gamepad1.left_bumper) ? 0.0 : 1.0);
+            // --- 4. MANUAL FORCE RELEASE SERVO --- @TODO make sure this works
+
+            if(launcher.getCurrentState() != Launcher.ShootState.RUN_RELEASE && gamepad1.left_bumper){
+                Launcher.servoOverride = true;
+                releaseP.setPosition(0.0);
+            } else {
+                Launcher.servoOverride = false;
             }
             intake.setPower(gamepad1.left_trigger_pressed ? -1.0 : gamepad1.right_trigger);
 
