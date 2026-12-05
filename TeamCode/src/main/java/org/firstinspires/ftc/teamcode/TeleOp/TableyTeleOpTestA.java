@@ -95,7 +95,7 @@ public class TableyTeleOpTestA extends LinearOpMode {
         Servo flowerArm0 = hardwareMap.get(Servo.class, "flowerArm0");
         Servo flowerArm1 = hardwareMap.get(Servo.class, "flowerArm1");
         Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
-        //intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         isRed = OpModeStorage.isRedAlliance;
 
         Servo releaseP = hardwareMap.get(Servo.class, "releaseP");

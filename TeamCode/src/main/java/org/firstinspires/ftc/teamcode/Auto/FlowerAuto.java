@@ -148,6 +148,11 @@ public class FlowerAuto extends LinearOpMode {
                 waitMs(2000)//,
                 //instant(() -> intake.setPower(0.0))
         );
+        Command releaseIntake = sequential(
+                instant(() -> intake.setPower(-1.0)),
+                waitMs(1000),
+                instant(() -> intake.setPower(1.0))
+        );
 
         Command waitTimedIntake = sequential(
                 waitMs(2500),
@@ -158,7 +163,8 @@ public class FlowerAuto extends LinearOpMode {
 
         return sequential(
                 instant(launcher::spinUp),
-                instant(()->intake.setPower(1.0)),
+                releaseIntake,
+                //instant(()->intake.setPower(1.0)),
                 follow(follower, path1()),
                 launcher.getShootCommand(),
 
@@ -203,7 +209,7 @@ public class FlowerAuto extends LinearOpMode {
         follower.setPose(originalPos);
         follower.update();
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
-        //intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         //Servo flowerIntake = hardwareMap.get(Servo.class, "flowerIntake");
         Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         launcher = new Launcher(hardwareMap);
