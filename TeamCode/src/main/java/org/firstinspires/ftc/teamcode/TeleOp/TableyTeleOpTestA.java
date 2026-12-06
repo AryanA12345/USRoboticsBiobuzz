@@ -296,7 +296,7 @@ public class TableyTeleOpTestA extends LinearOpMode {
                     || Math.abs(gamepad1.right_stick_x) > 0.1;
 
             if (!follower.isBusy() || driverMovingSticks) {
-                ManualDrive.driveOrHold(follower, powers);
+                follower.manual(powers/*, follower.pose().heading()*/);
             }
             follower.update();
             //ManualDrive.driveOrHold(follower, powers);
