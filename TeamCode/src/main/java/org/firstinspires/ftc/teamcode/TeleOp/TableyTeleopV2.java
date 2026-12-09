@@ -27,7 +27,7 @@ import org.firstinspires.ftc.teamcode.helper.OpModeStorage;
 import org.firstinspires.ftc.teamcode.helper.RobotRenderer;
 import org.firstinspires.ftc.teamcode.helper.ShooterConstants;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-@Disabled
+//@Disabled
 @TeleOp(name = "Tabley TeleOp V2")
 public class TableyTeleopV2 extends LinearOpMode {
     private Launcher launcher;

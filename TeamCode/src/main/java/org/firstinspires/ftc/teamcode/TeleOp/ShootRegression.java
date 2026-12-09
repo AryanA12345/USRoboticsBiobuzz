@@ -91,6 +91,9 @@ public class ShootRegression extends LinearOpMode {
 
             // 3. Velocity Adjustment & Shot Scoring State Machine
             if (!awaitingScoreInput) {
+                if(gamepad1.aWasPressed()){
+                    follower.setPose(poseFactory.of(9.3, 131.5, 0));
+                }
                 // Adjust target shooter velocity with D-Pad Up / Down
                 if (gamepad1.dpadUpWasPressed()) {
                     targetVelocity += 50.0;
@@ -144,7 +147,7 @@ public class ShootRegression extends LinearOpMode {
             if (launcher.getCurrentState() != Launcher.ShootState.RUN_RELEASE) {
                 releaseP.setPosition(gamepad1.left_bumper ? 0.0 : 1.0);
             }
-            intake.setPower(gamepad1.left_trigger_pressed ? -1.0 : gamepad1.right_trigger);
+            intake.setPower(gamepad1.left_trigger_pressed ? 1.0 : gamepad1.right_trigger);
 
             // 5. Telemetry
             if (awaitingScoreInput) {
