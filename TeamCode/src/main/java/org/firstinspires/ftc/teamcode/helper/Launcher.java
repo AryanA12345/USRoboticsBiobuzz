@@ -145,7 +145,7 @@ public class Launcher {
                 break;
 
             case RUN_RELEASE:
-                if (teleopShootTimer.milliseconds() < 4000) {
+                if (teleopShootTimer.milliseconds() < 2000) {
                     releaseN.setPosition(1.0);
                     releaseP.setPosition(0.0);
                 } else {
@@ -174,12 +174,12 @@ public class Launcher {
                     releaseN.setPosition(1.0);
                     releaseP.setPosition(0.0);
                 }),
-                waitMs(4000),
+                waitMs(2000),
                 instant(() -> {
                     releaseN.setPosition(0.0);
                     releaseP.setPosition(1.0);
                 }),
-                waitMs(2000)
+                waitMs(500)
         );
     }
 
