@@ -23,31 +23,30 @@ import com.skeletonarmy.marrow.telemetry.modifiers.SizeModifier;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.helper.AprilTagConfig;
-import org.firstinspires.ftc.teamcode.helper.AprilTagTargeting;
-import org.firstinspires.ftc.teamcode.CV.CVPathGenWeaver;
 import org.firstinspires.ftc.teamcode.helper.Launcher;
 import org.firstinspires.ftc.teamcode.helper.OpModeStorage;
 import org.firstinspires.ftc.teamcode.helper.RobotRenderer;
 import org.firstinspires.ftc.teamcode.helper.ShooterConstants;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
-
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.List;
 
 @TeleOp(name = "Tabley TeleOp V3")
 public class TableyTeleopV3 extends LinearOpMode {
+    private static final double CAMERA_LATERAL_OFFSET_IN = -3.0;
+    private static final double LAUNCHER_LATERAL_OFFSET_IN = 6.0;
+
     private Launcher launcher;
     private Follower follower;
 
-    // Hive Tags vision & targeting config
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
-    private AprilTagConfig tagConfig;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -55,7 +54,7 @@ public class TableyTeleopV3 extends LinearOpMode {
     private final Pose waypoint1 = poseFactory.of(56.14, 11.77, 270);
     private final Pose waypoint2 = poseFactory.of(61.9166, 131.2101, 90);
 
-    // New shooting waypoints (waypoint3 and its counterpart flipped across y = 72)
+    // Shooting waypoints (waypoint3 and its counterpart flipped across y = 72)
     private final Pose waypoint3 = poseFactory.of(14.1948, 116.8291, 0);
     private final Pose waypoint4 = poseFactory.of(14.1948, 27.1709, 0);
 
@@ -66,7 +65,6 @@ public class TableyTeleopV3 extends LinearOpMode {
     private final Pose flowerQ4 = poseFactory.of(94.78, 1.62, 0);
 
     private boolean lastRightBumper = false;
-    //private CVPathGenWeaver pather;
 
     private boolean hiveIsRight = true;
     private boolean isOriented = false;
@@ -92,18 +90,8 @@ public class TableyTeleopV3 extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
-        //pather = new CVPathGenWeaver(hardwareMap, follower, isRed, telemetry);
 
-        // Initialize Hive Tags (USB Webcam)
-        tagConfig = new AprilTagConfig();
-        aprilTag = new AprilTagProcessor.Builder()
-                .setTagLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary())
-                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-                .build();
-        visionPortal = new VisionPortal.Builder()
-                .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
-                .addProcessor(aprilTag)
-                .build();
+        initAprilTag();
 
         waitForStart();
         resetRuntime();
@@ -115,25 +103,11 @@ public class TableyTeleopV3 extends LinearOpMode {
             boolean currentRightBumper = gamepad1.right_bumper;
             boolean physicsShootTriggered = false;
 
+            isRed = OpModeStorage.isRedAlliance;
             offset = ShooterConstants.offset;
             Pose robotPose = follower.pose();
 
-            // Query Hive Tags detections & best scorable target
-            List<AprilTagDetection> detections = aprilTag.getDetections();
-            AprilTagDetection target = AprilTagTargeting.bestTarget(detections, tagConfig);
-
-            // Tip check on nearest detected cell (matches Hive Tags docs)
-            AprilTagDetection nearest = null;
-            for (AprilTagDetection d : detections) {
-                if (d.ftcPose != null && (nearest == null || d.ftcPose.range < nearest.ftcPose.range)) {
-                    nearest = d;
-                }
-            }
-            boolean tipped = nearest != null && AprilTagConfig.isTipped(
-                    nearest.ftcPose.pitch,
-                    tagConfig.hiveBaselinePitchDeg,
-                    tagConfig.hiveTippedThresholdDeg
-            );
+            AprilTagDetection targetTag = findAllianceTarget();
 
             DrivePowers powers = ManualDrive.fieldCentric(
                     -gamepad1.left_stick_y,
@@ -145,10 +119,9 @@ public class TableyTeleopV3 extends LinearOpMode {
             // --- FEATURE 2: Physics-Based Distance Shooting (Dpad Down) ---
             if (gamepad1.dpadDownWasPressed()) {
                 double distance;
-                if (target != null && target.ftcPose != null) {
-                    distance = target.ftcPose.range;
+                if (targetTag != null && targetTag.ftcPose != null) {
+                    distance = targetTag.ftcPose.range;
                 } else {
-                    // Fallback to field coords if no scorable tag is in view
                     distance = Math.hypot(targetX - robotPose.x(), targetY - robotPose.y());
                 }
                 double calculatedVelocity = 50.0 * Math.sqrt(distance) + 200.0;
@@ -159,7 +132,7 @@ public class TableyTeleopV3 extends LinearOpMode {
             boolean triggerShoot = (currentRightBumper && !lastRightBumper) || physicsShootTriggered;
             launcher.update(triggerShoot);
 
-            // --- Y BUTTON TOGGLE (APRILTAG HIVE HEADING LOCK) ---
+            // --- Y BUTTON TOGGLE (AUTO-ALIGN MODE) ---
             if (gamepad1.yWasPressed()) {
                 isOriented = !isOriented;
             }
@@ -216,17 +189,21 @@ public class TableyTeleopV3 extends LinearOpMode {
                 targetY = 90;
             }
 
-            // --- APRILTAG AUTO-ALIGN (REPLACES PEDRO COORDS) ---
-            if (isOriented && target != null && target.ftcPose != null) {
-                double rangeIn = target.ftcPose.range;
-                double bearingRad = Math.toRadians(target.ftcPose.bearing);
-                double dynamicOffset = Math.atan2(offset, Math.max(1.0, rangeIn));
+            // --- APRILTAG AUTO-ALIGN (ONLY WHEN AUTO-ALIGN IS ON AND ALLIANCE TAG IS VISIBLE) ---
+            if (isOriented && targetTag != null && targetTag.ftcPose != null) {
+                double range = Math.max(1e-3, targetTag.ftcPose.range);
+                double bearingRad = Math.toRadians(targetTag.ftcPose.bearing);
 
-                // NOTE: If your launcher faces backward (+Math.PI) or camera bearing sign
-                // is inverted for your mount, adjust the sign on bearingRad / + Math.PI.
-                double targetHeading = robotPose.heading() - bearingRad + dynamicOffset;
+                // Shift tag position from camera (-3 in) to launcher (+6 in) frame
+                double xCam = range * Math.cos(bearingRad);
+                double yCam = range * Math.sin(bearingRad);
+                double yLaunch = yCam + (CAMERA_LATERAL_OFFSET_IN - LAUNCHER_LATERAL_OFFSET_IN);
 
-                powers = ManualDrive.headingLock(follower, headingPID, powers, targetHeading);
+                double launcherAngleToTag = Math.atan2(yLaunch, xCam);
+                // Add + Math.PI if your launcher faces backward relative to 0 heading
+                double desiredHeading = robotPose.heading() + launcherAngleToTag;
+
+                powers = ManualDrive.headingLock(follower, headingPID, powers, desiredHeading);
             }
 
             boolean driverMovingSticks = Math.abs(gamepad1.left_stick_x) > 0.1
@@ -257,14 +234,8 @@ public class TableyTeleopV3 extends LinearOpMode {
 
             telemetry.addData("Shoot State", String.valueOf(launcher.getCurrentState()), new BoldModifier());
             telemetry.addData("Flywheel P Velocity", launcher.getFlywheelPVelocity());
-            if (target == null) {
-                telemetry.addData("Hive Target", AprilTagTargeting.noTargetReason(detections, tagConfig));
-            } else {
-                //telemetry.addData("Hive Target", target.metadata != null ? target.metadata.name : target.id);
-                telemetry.addData("Target Range (in)", target.ftcPose.range);
-                telemetry.addData("Target Bearing (deg)", target.ftcPose.bearing);
-            }
-            telemetry.addData("Nearest Cell Tipped", tipped);
+            telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
+            telemetry.addData("AprilTag Target", describeDetection(targetTag));
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
@@ -286,6 +257,76 @@ public class TableyTeleopV3 extends LinearOpMode {
             visionPortal.close();
         }
         launcher.stop();
+    }
+
+    private void initAprilTag() {
+        try {
+            aprilTag = new AprilTagProcessor.Builder()
+                    .setTagLibrary(AprilTagGameDatabase.getCurrentGameTagLibrary())
+                    .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+                    .build();
+            visionPortal = new VisionPortal.Builder()
+                    .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
+                    .addProcessor(aprilTag)
+                    .build();
+        } catch (Throwable t) {
+            aprilTag = null;
+            visionPortal = null;
+        }
+    }
+
+    private AprilTagDetection findAllianceTarget() {
+        if (aprilTag == null) {
+            return null;
+        }
+        try {
+            List<AprilTagDetection> detections = aprilTag.getDetections();
+            String requiredAllianceToken = isRed ? "RED" : "BLUE";
+            String oppositeAllianceToken = isRed ? "BLUE" : "RED";
+
+            AprilTagDetection fallbackTag = null;
+
+            for (AprilTagDetection detection : detections) {
+                if (detection == null || detection.ftcPose == null) {
+                    continue;
+                }
+                if (fallbackTag == null || detection.ftcPose.range < fallbackTag.ftcPose.range) {
+                    fallbackTag = detection;
+                }
+
+                String name = getDetectionName(detection);
+                if (name != null) {
+                    String upper = name.toUpperCase();
+                    if (upper.contains(requiredAllianceToken) && !upper.contains(oppositeAllianceToken)) {
+                        return detection;
+                    }
+                }
+            }
+            return fallbackTag;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private String getDetectionName(AprilTagDetection detection) {
+        if (detection instanceof AprilTagClusterDetection) {
+            AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+            return cluster.metadata != null ? cluster.metadata.name : null;
+        }
+        if (detection instanceof AprilTagSingleDetection) {
+            AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+            return single.metadata != null ? single.metadata.name : ("ID " + single.id);
+        }
+        return null;
+    }
+
+    private String describeDetection(AprilTagDetection detection) {
+        if (detection == null || detection.ftcPose == null) {
+            return "None";
+        }
+        String name = getDetectionName(detection);
+        String label = (name != null) ? name : "Tag";
+        return String.format("%s (%.1f in, %.1f deg)", label, detection.ftcPose.range, detection.ftcPose.bearing);
     }
 
     private int timeLeft() {
