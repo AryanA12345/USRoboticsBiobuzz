@@ -73,7 +73,7 @@ public class TableyTeleopV3 extends LinearOpMode {
     private boolean isOriented = false;
     private double targetX;
     private double targetY;
-    private PIDController headingPID = new PIDController(1.2, 0.0, 0.0);
+    private PIDController headingPID = new PIDController(3.2, 0.0, 0.0);
 
     private double offset = ShooterConstants.offset;
     private boolean isRed;
@@ -129,7 +129,7 @@ public class TableyTeleopV3 extends LinearOpMode {
             //if (gamepad1.dpadDownWasPressed()) {
                 if (targetTag != null && targetTag.ftcPose != null) {
                     double x = targetTag.ftcPose.range;
-                    double calculatedVelocity = 1318.1555 / (1.0 + Math.exp(-(0.0144588 * x + 1.9079)));
+                    double calculatedVelocity = (1318.1555 / (1.0 + Math.exp(-(0.0144588 * x + 1.9079))))+ShooterConstants.regressionOffset;
                     launcher.spinUpCustomVelocity(calculatedVelocity);
                 } else {
                     launcher.spinUpCustomVelocity(ShooterConstants.launchP);

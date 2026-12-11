@@ -325,7 +325,7 @@ public class FlowerAuto extends LinearOpMode {
     private double delay = 0;
 
     private Prompter prompter;
-    private FlowerAuto.Alliance selectedAlliance = FlowerAuto.Alliance.RED;
+    private Alliance selectedAlliance = Alliance.RED;
     public enum Alliance {
         RED, BLUE
     }
@@ -334,7 +334,7 @@ public class FlowerAuto extends LinearOpMode {
 
 
     public void onPromptsComplete() {
-        //team = prompter.get("alliance");
+        selectedAlliance = prompter.get("alliance");
         delay = prompter.get("delay");
 
 
@@ -410,14 +410,14 @@ public class FlowerAuto extends LinearOpMode {
         follower.setPose(originalPos);
         follower.update();
         DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
-        //intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         //Servo flowerIntake = hardwareMap.get(Servo.class, "flowerIntake");
         Servo parkArm = hardwareMap.get(Servo.class, "parkArm");
         launcher = new Launcher(hardwareMap);
         prompter = new Prompter(this);
 
         prompter = new Prompter(this);
-        prompter.prompt("alliance", new OptionPrompt<>("Select Alliance", FlowerAuto.Alliance.RED, FlowerAuto.Alliance.BLUE))
+        prompter.prompt("alliance", new OptionPrompt<>("Select Alliance", Alliance.RED, Alliance.BLUE))
                 .prompt("delay", new ValuePrompt<>("Start Delay", Double.class, 0.0, 30.0, 0.0, 1.0))
                 .showSummary()
                 .onComplete(this::onPromptsComplete);
@@ -447,7 +447,7 @@ public class FlowerAuto extends LinearOpMode {
 
             telemetry.update();
             OpModeStorage.autonomousEndPose = follower.pose();
-            OpModeStorage.isRedAlliance = (selectedAlliance == FlowerAuto.Alliance.RED);
+            OpModeStorage.isRedAlliance = (selectedAlliance == Alliance.RED);
         }
         //OpModeStorage.autonomousEndPose = follower.pose();
     }
