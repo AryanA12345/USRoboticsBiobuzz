@@ -10,6 +10,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.LED;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.skeletonarmy.marrow.telemetry.FormatBuilder;
 import com.skeletonarmy.marrow.telemetry.HtmlColor;
@@ -44,6 +45,8 @@ public class TableyTeleopV3 extends LinearOpMode {
 
     private Launcher launcher;
     private Follower follower;
+    private LED LEDred;
+    private LED LEDgreen;
 
     private VisionPortal visionPortal;
     private AprilTagProcessor aprilTag;
@@ -86,12 +89,16 @@ public class TableyTeleopV3 extends LinearOpMode {
         isRed = OpModeStorage.isRedAlliance;
 
         Servo releaseP = hardwareMap.get(Servo.class, "releaseP");
+        LEDred = hardwareMap.get(LED.class, "LEDred");
+        LEDgreen = hardwareMap.get(LED.class, "LEDgreen");
 
         follower = Constants.create(hardwareMap);
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
 
         initAprilTag();
+        LEDred.off();
+        LEDgreen.off();
 
         waitForStart();
         resetRuntime();
@@ -255,12 +262,29 @@ public class TableyTeleopV3 extends LinearOpMode {
 
             RobotRenderer.drawRobot(follower);
             telemetry.update();
+            if(targetTag!=null&&targetTag.ftcPose!=null){
+                if(isOriented) {
+                    LEDred.off();
+                    LEDgreen.on();
+                } else {
+                    LEDred.on();
+                    LEDgreen.off();
+                }
+            } else if (isOriented){
+                LEDgreen.on();
+                LEDred.on();
+            } else {
+                LEDred.off();
+                LEDgreen.off();
+            }
         }
 
         if (visionPortal != null) {
             visionPortal.close();
         }
         launcher.stop();
+        LEDred.off();
+        LEDgreen.off();
     }
 
     private void initAprilTag() {
