@@ -84,10 +84,10 @@ public class Launcher {
         // Maintain the proportion between N and P based on your default constants,
         // or apply the target directly if they use the same target value.
         // (Assuming ratio is roughly 1.0 or based on ShooterConstants ratio)
-        double ratio = (double) ShooterConstants.launchN / (double) ShooterConstants.launchP;
-        double targetVelocityN = targetVelocityP * ratio;
+        //double ratio = (double) ShooterConstants.launchN / (double) ShooterConstants.launchP;
+        //double targetVelocityN = targetVelocityP * ratio;
 
-        flywheelN.setVelocity(targetVelocityN);
+        //flywheelN.setVelocity(targetVelocityN);
         flywheelP.setVelocity(targetVelocityP);
     }
 
@@ -95,7 +95,7 @@ public class Launcher {
     // --- 1. TELEOP UPDATE METHOD (LOOP-BASED) ---
     // ==========================================
     public void update(boolean triggerShoot) {
-        spinUp(); // Keep flywheels active
+        //spinUp(); // Keep flywheels active
 
         // Check if tuning constants have changed since the last loop
         if (ShooterConstants.P != lastP || ShooterConstants.I != lastI ||

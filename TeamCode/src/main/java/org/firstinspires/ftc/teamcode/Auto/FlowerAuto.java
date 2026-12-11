@@ -400,7 +400,7 @@ public class FlowerAuto extends LinearOpMode {
 
         while (!isStarted() && !isStopRequested()) {
             prompter.run();
-            applyPromptSelections();
+            //applyPromptSelections();
 
             telemetry.addData("Selected Alliance", selectedAlliance);
             telemetry.addData("Start Delay", delay);

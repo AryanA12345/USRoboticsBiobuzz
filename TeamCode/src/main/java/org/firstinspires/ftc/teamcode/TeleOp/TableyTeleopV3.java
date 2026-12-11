@@ -39,8 +39,8 @@ import java.util.List;
 
 @TeleOp(name = "Tabley TeleOp V3")
 public class TableyTeleopV3 extends LinearOpMode {
-    private static final double CAMERA_LATERAL_OFFSET_IN = -3.0;
-    private static final double LAUNCHER_LATERAL_OFFSET_IN = 6.0;
+    private static double CAMERA_LATERAL_OFFSET_IN = ShooterConstants.cameraOffset;
+    private static double LAUNCHER_LATERAL_OFFSET_IN = ShooterConstants.offset;
 
     private Launcher launcher;
     private Follower follower;
@@ -104,7 +104,9 @@ public class TableyTeleopV3 extends LinearOpMode {
             boolean physicsShootTriggered = false;
 
             isRed = OpModeStorage.isRedAlliance;
-            offset = ShooterConstants.offset;
+            CAMERA_LATERAL_OFFSET_IN = ShooterConstants.cameraOffset;
+            LAUNCHER_LATERAL_OFFSET_IN = ShooterConstants.offset;
+
             Pose robotPose = follower.pose();
 
             AprilTagDetection targetTag = findAllianceTarget();
@@ -116,20 +118,19 @@ public class TableyTeleopV3 extends LinearOpMode {
                     robotPose.heading()
             );
 
-            // --- FEATURE 2: Physics-Based Distance Shooting (Dpad Down) ---
-            if (gamepad1.dpadDownWasPressed()) {
-                double distance;
+            // --- FEATURE 2: AprilTag Regression Velocity Shooting (Dpad Down) ---
+            //if (gamepad1.dpadDownWasPressed()) {
                 if (targetTag != null && targetTag.ftcPose != null) {
-                    distance = targetTag.ftcPose.range;
+                    double x = targetTag.ftcPose.range;
+                    double calculatedVelocity = 1318.1555 / (1.0 + Math.exp(-(0.0144588 * x + 1.9079)));
+                    launcher.spinUpCustomVelocity(calculatedVelocity);
                 } else {
-                    distance = Math.hypot(targetX - robotPose.x(), targetY - robotPose.y());
+                    launcher.spinUpCustomVelocity(ShooterConstants.launchP);
                 }
-                double calculatedVelocity = 50.0 * Math.sqrt(distance) + 200.0;
-                launcher.spinUpCustomVelocity(calculatedVelocity);
-                physicsShootTriggered = true;
-            }
+                //physicsShootTriggered = true;
+            //}
 
-            boolean triggerShoot = (currentRightBumper && !lastRightBumper) || physicsShootTriggered;
+            boolean triggerShoot = (currentRightBumper && !lastRightBumper)/* || physicsShootTriggered*/;
             launcher.update(triggerShoot);
 
             // --- Y BUTTON TOGGLE (AUTO-ALIGN MODE) ---
@@ -197,7 +198,7 @@ public class TableyTeleopV3 extends LinearOpMode {
                 // Shift tag position from camera (-3 in) to launcher (+6 in) frame
                 double xCam = range * Math.cos(bearingRad);
                 double yCam = range * Math.sin(bearingRad);
-                double yLaunch = yCam + (CAMERA_LATERAL_OFFSET_IN - LAUNCHER_LATERAL_OFFSET_IN);
+                double yLaunch = yCam + (LAUNCHER_LATERAL_OFFSET_IN - CAMERA_LATERAL_OFFSET_IN);
 
                 double launcherAngleToTag = Math.atan2(yLaunch, xCam);
                 // Add + Math.PI if your launcher faces backward relative to 0 heading
@@ -229,13 +230,16 @@ public class TableyTeleopV3 extends LinearOpMode {
             if (flowerIntakeActive) {
                 intake.setPower(1.0);
             } else {
-                intake.setPower(gamepad1.left_trigger_pressed ? -1.0 : gamepad1.right_trigger);
+                intake.setPower(gamepad1.left_trigger_pressed ? 1.0 : -gamepad1.right_trigger);
             }
 
             telemetry.addData("Shoot State", String.valueOf(launcher.getCurrentState()), new BoldModifier());
             telemetry.addData("Flywheel P Velocity", launcher.getFlywheelPVelocity());
             telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
             telemetry.addData("AprilTag Target", describeDetection(targetTag));
+            if (targetTag != null && targetTag.ftcPose != null) {
+                telemetry.addData("AprilTag range", targetTag.ftcPose.range);
+            }
             telemetry.addData("Robot X", robotPose.x());
             telemetry.addData("Robot Y", robotPose.y());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
@@ -268,6 +272,8 @@ public class TableyTeleopV3 extends LinearOpMode {
             visionPortal = new VisionPortal.Builder()
                     .setCamera(hardwareMap.get(WebcamName.class, "Webcam 1"))
                     .addProcessor(aprilTag)
+                    .enableLiveView(true)
+                    .setAutoStartStreamOnBuild(true)
                     .build();
         } catch (Throwable t) {
             aprilTag = null;
@@ -281,28 +287,26 @@ public class TableyTeleopV3 extends LinearOpMode {
         }
         try {
             List<AprilTagDetection> detections = aprilTag.getDetections();
-            String requiredAllianceToken = isRed ? "RED" : "BLUE";
-            String oppositeAllianceToken = isRed ? "BLUE" : "RED";
-
-            AprilTagDetection fallbackTag = null;
+            String requiredToken = isRed ? "RED" : "BLUE";
+            String forbiddenToken = isRed ? "BLUE" : "RED";
 
             for (AprilTagDetection detection : detections) {
                 if (detection == null || detection.ftcPose == null) {
                     continue;
                 }
-                if (fallbackTag == null || detection.ftcPose.range < fallbackTag.ftcPose.range) {
-                    fallbackTag = detection;
+                if (Math.abs(detection.ftcPose.roll) >= 90.0) {
+                    continue;
                 }
 
                 String name = getDetectionName(detection);
                 if (name != null) {
                     String upper = name.toUpperCase();
-                    if (upper.contains(requiredAllianceToken) && !upper.contains(oppositeAllianceToken)) {
+                    if (upper.contains(requiredToken) && !upper.contains(forbiddenToken)) {
                         return detection;
                     }
                 }
             }
-            return fallbackTag;
+            return null;
         } catch (Throwable ignored) {
             return null;
         }
