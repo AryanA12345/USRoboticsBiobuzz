@@ -536,6 +536,7 @@ public class TableyTeleopV4 extends LinearOpMode {
 
             // --- FEATURE 3: Quadrant-Based Flower Navigation & Intake (X Button) ---
             boolean flowerIntakeActive = false;
+            /*
             if (gamepad1.xWasPressed()) {
                 Pose targetFlower;
                 if (robotPose.x() > 72 && robotPose.y() > 72) {
@@ -548,20 +549,22 @@ public class TableyTeleopV4 extends LinearOpMode {
                     targetFlower = flowerQ4;
                 }
 
+
                 follower.follow(Paths.line(robotPose, targetFlower).linear(robotPose, targetFlower));
                 flowerArm0.setPosition(0.0);
                 flowerArm1.setPosition(1.0);
                 flowerIntakeActive = true;
-            }
+            }*/
 
             // --- D-PAD UP: Original Hive Navigation ---
+            /*
             if (gamepad1.dpadUpWasPressed()) {
                 if (robotPose.y() > 70) {
                     follower.follow(Paths.line(robotPose, waypoint2).linear(robotPose, waypoint2));
                 } else {
                     follower.follow(Paths.line(robotPose, waypoint1).linear(robotPose, waypoint1));
                 }
-            }
+            }*/
 
             // --- FEATURE 1: D-PAD RIGHT: New Shooting Position Navigation ---
             if (gamepad1.dpadRightWasPressed()) {
@@ -625,10 +628,11 @@ public class TableyTeleopV4 extends LinearOpMode {
             if (gamepad1.a) {
                 follower.setPose(poseFactory.of(9.3, 131.5, 0));
             }
+            /*
             if (gamepad1.dpad_left) {
                 flowerArm0.setPosition(0.0);
                 flowerArm1.setPosition(1.0);
-            }
+            }*/
 
             if (launcher.getCurrentState() != Launcher.ShootState.RUN_RELEASE && gamepad1.left_bumper) {
                 Launcher.servoOverride = true;
